@@ -1,0 +1,7 @@
+# Everything Xcode builds. Safe to delete; it is recreated on the next build.
+build/
+
+# Per-user Xcode state (window layout, breakpoints).
+xcuserdata/
+
+.DS_Store
