@@ -1,0 +1,46 @@
+name: Build
+
+# Runs on every push and pull request: checks that the app still builds and
+# that the tests still pass.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Run tests
+        # These are the offline tests. The ones that call the real wallpaper
+        # sites only run when asked for, so they are skipped here.
+        run: |
+          xcodebuild -project Repaper.xcodeproj -scheme Repaper \
+            -derivedDataPath build -destination 'platform=macOS' test
+
+      - name: Build Repaper.app
+        run: ./build.sh
+
+      - name: Verify the bundle
+        run: |
+          test -x build/Repaper.app/Contents/MacOS/Repaper
+          codesign --verify --deep --strict build/Repaper.app
+          lipo -archs build/Repaper.app/Contents/MacOS/Repaper | grep -q arm64
+          lipo -archs build/Repaper.app/Contents/MacOS/Repaper | grep -q x86_64
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Repaper-app
+          path: build/Repaper.app

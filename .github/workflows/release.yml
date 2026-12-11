@@ -1,0 +1,61 @@
+name: Release
+
+# Push a tag like v1.0.0 and this builds the app, zips it, and publishes a
+# GitHub Release with the zip attached. Nothing else to do by hand.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build Repaper.app
+        # The tag v1.2.0 becomes the version 1.2.0 shown inside the app.
+        run: VERSION="${GITHUB_REF_NAME#v}" ./build.sh
+
+      - name: Zip the bundle
+        # ditto keeps the ad-hoc code signature and resource forks intact;
+        # a plain `zip` can break the signature on a .app.
+        run: |
+          cd build
+          ditto -c -k --sequesterRsrc --keepParent Repaper.app Repaper.zip
+          shasum -a 256 Repaper.zip | tee Repaper.zip.sha256
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            build/Repaper.zip
+            build/Repaper.zip.sha256
+          generate_release_notes: true
+          body: |
+            ## Install
+
+            1. Download `Repaper.zip` below and unzip it.
+            2. Drag `Repaper.app` into `/Applications`.
+            3. Remove the download quarantine flag, or macOS will refuse to open it:
+
+               ```bash
+               xattr -dr com.apple.quarantine /Applications/Repaper.app
+               ```
+
+            4. `open -a Repaper`, then look for the picture icon in your menu bar.
+
+            Needs macOS 14 or later. Runs on Apple Silicon and Intel Macs.
+
+            The app is signed ad-hoc, not notarised, so step 3 is required. If you
+            would rather not trust a downloaded binary, build it yourself. It takes
+            about a minute:
+
+            ```bash
+            git clone https://github.com/akshat9910/repaper.git
+            cd repaper && ./build.sh --install
+            ```

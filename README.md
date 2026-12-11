@@ -28,30 +28,49 @@ Not your thing? Press next. That is the whole app.
 - **Open at login**, if you want it always there.
 - No accounts, no tracking, and no third-party code.
 
-## Requirements
-
-- macOS 14 (Sonoma) or later
-- Xcode, to build it. There is no ready-made download yet.
-
-Repaper is built and tested with Xcode 26.4 on macOS 27. Older versions of Xcode and
-macOS have not been tested.
-
 ## Install
+
+### Download the app
+
+1. Get `Repaper.zip` from the [latest release](https://github.com/akshat9910/repaper/releases/latest)
+   and unzip it.
+2. Drag `Repaper.app` into `/Applications`.
+3. Remove the download quarantine flag. **macOS will refuse to open the app otherwise:**
+
+   ```sh
+   xattr -dr com.apple.quarantine /Applications/Repaper.app
+   ```
+
+4. Launch it, then look for the picture icon in your menu bar:
+
+   ```sh
+   open -a Repaper
+   ```
+
+Step 3 is needed because the app is signed ad-hoc rather than notarized. Notarizing
+requires a paid Apple Developer account. If you would rather not trust a downloaded
+binary, build it yourself as shown below. It takes about a minute.
+
+### Or build from source
 
 ```sh
 git clone https://github.com/akshat9910/repaper.git
 cd repaper
-./install.sh
+./build.sh --install
 ```
 
-`install.sh` builds a release version, copies it to `/Applications`, and opens it.
-Look for the picture icon in your menu bar.
+`build.sh` builds a release version into `build/Repaper.app`. With `--install` it also
+copies the app to `/Applications`. This needs Xcode.
 
 To run it from Xcode instead, open `Repaper.xcodeproj` and press Run.
 
-Repaper is not signed with an Apple Developer ID and is not notarized. That is not a
-problem when you build it yourself, because macOS only warns about unsigned apps that
-were downloaded.
+### Requirements
+
+- macOS 14 (Sonoma) or later, on Apple Silicon or Intel
+- Xcode, only if you build from source
+
+Repaper is built and tested with Xcode 26.4 on macOS 27. Older versions of Xcode and
+macOS have not been tested.
 
 ## Using it
 
@@ -123,6 +142,16 @@ TEST_RUNNER_LIVE_API=1 xcodebuild -project Repaper.xcodeproj -scheme Repaper -de
 # Unsplash
 TEST_RUNNER_UNSPLASH_ACCESS_KEY=your-key xcodebuild -project Repaper.xcodeproj -scheme Repaper -derivedDataPath build test
 ```
+
+Making a release:
+
+```sh
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+Pushing a tag that starts with `v` makes GitHub Actions build the app and publish it
+as a release, with the zip attached. The tag's number becomes the app's version.
 
 Where things are:
 
