@@ -1,6 +1,6 @@
 # Repaper
 
-A small macOS menu bar app for flipping through wallpapers and setting the one you like.
+macOS menu bar app for flipping through new wallpapers and setting the one you like.
 
 Click the icon in the menu bar and a small window shows you a wallpaper. Like it? Set it.
 Not your thing? Press next. That is the whole app.
